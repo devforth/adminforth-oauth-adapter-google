@@ -61,7 +61,8 @@ export default class AdminForthAdapterGoogleOauth2 implements OAuth2Adapter {
             return {
               provider: this.constructor.name, 
               subject: payload.sub,
-              email: payload.email,
+              // the plugin signs in the user with this email, so it must be proven. No fallback to userinfo, it calls every email verified
+              email: payload.email_verified === true ? payload.email : undefined,
               fullName: typeof payload.name === 'string' ? payload.name : undefined,
               profilePictureUrl: typeof payload.picture === 'string' ? payload.picture : undefined
             };
@@ -85,7 +86,8 @@ export default class AdminForthAdapterGoogleOauth2 implements OAuth2Adapter {
       return {
         provider: this.constructor.name,
         subject: userData.id,
-        email: userData.email,
+        // true is the default in the Google API, so a missing flag means verified
+        email: userData.verified_email === false ? undefined : userData.email,
         fullName: userData.name,
         profilePictureUrl: userData.picture
       };
